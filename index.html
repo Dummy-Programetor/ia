@@ -150,7 +150,7 @@ function ask(messages){
   if(directo)return local(messages);
   if(!worker){
     worker=new Worker("worker.js",{type:"module"});
-    worker.onmessage=({data})=>{if(data.p!=null){$("ia").textContent="Cargando IA: "+data.p+"%";const w=$("chat").lastElementChild;if(w&&w.textContent.startsWith("Escribiendo"))w.textContent="Escribiendo… (cargando IA "+data.p+"%)"}else if(data.e){fail(Error(data.e))}else{write("tadc_ia",1);$("ia").textContent="IA local activa";done(data.r)}};
+    worker.onmessage=({data})=>{const v=data.s??data.t;if(v!=null){const w=$("chat").lastElementChild;if(busy&&w&&w.classList.contains("bot"))w.textContent=v;$("ia").textContent=data.s??"Respondiendo…";$("chat").scrollTop=1e9;return}if(data.p!=null){$("ia").textContent="Cargando IA: "+data.p+"%";const w=$("chat").lastElementChild;if(w&&w.textContent.startsWith("Escribiendo"))w.textContent="Escribiendo… (cargando IA "+data.p+"%)"}else if(data.e){fail(Error(data.e))}else{write("tadc_ia",1);$("ia").textContent="IA local activa";done(data.r)}};
     worker.onerror=e=>{e.preventDefault();worker?.terminate();worker=null;directo=true;local(pendiente).then(done,x=>fail(Error(x.message||String(x))))};
   }
   pendiente=messages;
